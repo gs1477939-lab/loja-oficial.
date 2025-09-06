@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Monstro das Edits Automáticas & Upload</title>
+<!-- Fonte futurista -->
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@900&display=swap" rel="stylesheet" />
+
+<style>
+  * {margin:0;padding:0; box-sizing:border-box;}
+  body {
+    font-family: 'Orbitron', sans-serif;
+    background: linear-gradient(135deg, #111, #000);
+    color: #0ff;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  #fallingStars {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 0;
+  }
+
+  #webgl { position: fixed; top:0; left:0; width:100%; height:100%; z-index:1; }
+
+  #controle {
+    position: relative;
+    z-index: 3;
+    padding: 20px;
+    max-width: 1200px;
+    margin: auto;
+    margin-top: 30px;
+    background: rgba(0,0,0,0.6);
+    border-radius: 15px;
+    box-shadow: 0 0 200px #0ff inset;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  button {
+    padding: 15px 30px;
+    margin: 10px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #0ff, #00cccc);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.2em;
+    cursor: pointer;
+    box-shadow: 0 0 150px #0ff inset, 0 0 50px #0ff;
+    transition: all 0.3s ease;
+  }
+  button:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 250px #0ff inset, 0 0 80px #0ff;
+  }
+
+  #videoContainer {
+    margin-top: 20px;
+    width: 100%;
+    max-width: 900px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  #videoPreview {
+    width: 100%;
+    max-width: 900px;
+    border-radius: 15px;
+    border: 4px solid #0ff;
+    box-shadow: 0 0 200px #0ff inset;
+    margin-top: 10px;
+  }
+
+  /* Input para upload de vídeo */
+  #videoUpload {
+    margin-top: 10px;
+  }
+
+  #status {
+    margin-top: 20px;
+    color: #0ff;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.2em;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div id="fallingStars"></div>
+<canvas id="webgl"></canvas>
+
+<div id="controle">
+  <h1>🚀 Monstro das Edits Automáticas 🔥</h1>
+  <p>Sistema com upload de vídeo para testar na hora.</p>
+
+  <!-- Botões de funções -->
+  <div>
+    <button onclick="autoEdit()">Auto-Editar Vídeo (IA)</button>
+    <button onclick="gerarMiniatura()">Gerar Miniatura Viral</button>
+    <button onclick="autoLegend()">Legendas & Voz Automática</button>
+    <button onclick="gerarConteudo()">Criar Conteúdo Dinâmico</button>
+    <button onclick="aplicarEfeito('neon')">Modo Neon</button>
+    <button onclick="aplicarEfeito('glitch')">Efeito Glitch</button>
+    <button onclick="resetEfeitos()">Resetar Efeitos</button>
+  </div>
+
+  <!-- Área de upload -->
+  <div id="videoContainer">
+    <input type="file" id="videoUpload" accept="video/*" onchange="carregarVideo(this)" />
+    <video id="videoPreview" controls poster="https://images.unsplash.com/photo-1623051413944-45b8e0846fdd?ixlib=rb-4.0.3&auto=format&fit=crop&w=1500&q=80"></video>
+  </div>
+
+  <div id="status">Pronto para testar seu vídeo!</div>
+</div>
+
+<script>
+  // Animação fundo com estrelas
+  const starsContainer = document.getElementById('fallingStars');
+  for(let i=0; i<200; i++) {
+    const star = document.createElement('div');
+    star.style.position='absolute';
+    star.style.top='0px';
+    star.style.left=Math.random()*100+'%';
+    star.style.width='2px';
+    star.style.height='2px';
+    star.style.background='#0ff';
+    star.style.opacity='0.8';
+    star.animate([
+      { transform: 'translateY(0)' },
+      { transform: 'translateY(2000px)' }
+    ], {
+      duration: 15000 + Math.random()*10000,
+      iterations: Infinity,
+      delay: Math.random() * 5000
+    });
+    starsContainer.appendChild(star);
+  }
+
+  // Canvas WebGL (sem efeito complexo aqui, só placeholder)
+  const canvas = document.getElementById('webgl');
+  function ajustarCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.onresize = ajustarCanvas;
+  ajustarCanvas();
+
+  // Variável do vídeo
+  let videoElemento = document.getElementById('videoPreview');
+
+  // Função pra carregar vídeo do PC
+  function carregarVideo(input) {
+    const arquivo = input.files[0];
+    if(arquivo) {
+      const url = URL.createObjectURL(arquivo);
+      videoElemento.src = url;
+      document.getElementById('status').innerText = 'Vídeo carregado! Agora pode editar, gerar miniatura ou testar efeitos.';
+    }
+  }
+
+  // Simulação de funções de IA e efeitos
+  function autoEdit() {
+    if(!videoElemento.src) {
+      alert('Primeiro carregue um vídeo.');
+      return;
+    }
+    document.getElementById('status').innerText='Analisando vídeo com IA avançada...';
+    setTimeout(() => {
+      alert('Seu vídeo foi transformado numa obra viral com cortes, efeitos e transições incríveis!');
+      document.getElementById('status').innerText='Edição automática concluída!';
+    }, 4000);
+  }
+
+  function gerarMiniatura() {
+    if(!videoElemento.src) {
+      alert('Primeiro carregue um vídeo.');
+      return;
+    }
+    document.getElementById('status').innerText='Gerando miniatura...';
+    setTimeout(() => {
+      alert('Miniatura viral criada com sucesso!');
+      document.getElementById('status').innerText='Miniatura gerada!';
+    }, 2000);
+  }
+
+  function autoLegend() {
+    if(!videoElemento.src) {
+      alert('Primeiro carregue um vídeo.');
+      return;
+    }
+    document.getElementById('status').innerText='Criando legendas e voz automática...';
+    setTimeout(() => {
+      alert('Legendas e voz automáticas aplicadas!');
+      document.getElementById('status').innerText='Legendas e voz geradas!';
+    }, 3000);
+  }
+
+  function gerarConteudo() {
+    if(!videoElemento.src) {
+      alert('Primeiro carregue um vídeo.');
+      return;
+    }
+    document.getElementById('status').innerText='Criando conteúdo dinâmico e viral...';
+    setTimeout(() => {
+      alert('Conteúdo completo criado com efeitos, cortes, letras e trilha sincronizada!');
+      document.getElementById('status').innerText='Conteúdo criado!';
+    }, 5000);
+  }
+
+  // Efeitos visuais
+  function aplicarEfeito(tipo) {
+    if(tipo==='neon') {
+      document.body.style.filter='hue-rotate(180deg) brightness(2) saturate(4)';
+      document.getElementById('status').innerText='Modo Neon ativado!';
+    } else if(tipo==='glitch') {
+      document.body.style.filter='blur(1px) contrast(2)';
+      document.getElementById('status').innerText='Efeito Glitch ativado!';
+      setTimeout(() => { resetEfeitos(); }, 2000);
+    }
+  }
+
+  function resetEfeitos() {
+    document.body.style.filter='';
+    document.getElementById('status').innerText='Efeitos resetados!';
+  }
+
+</script>
+
+</body>
+</html>
